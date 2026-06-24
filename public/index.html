@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Browser - Product Catalog Explorer</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-decorations">
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header Section -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-symbol">PB</div>
+        <div class="logo-text">
+          <h1>Product Browser</h1>
+          <span class="sub-logo">Engineering Internship Assessment</span>
+        </div>
+      </div>
+      <div class="header-badge">
+        <span class="pulse-dot"></span>
+        <span>200,000+ Products Loaded</span>
+      </div>
+    </header>
+
+    <!-- Dashboard Content Layout -->
+    <main class="dashboard-grid">
+      
+      <!-- Control Panel (Left Column) -->
+      <section class="control-panel">
+        
+        <!-- Filters Card -->
+        <div class="dashboard-card glass">
+          <h2 class="card-title">Catalog Filters</h2>
+          
+          <div class="form-group">
+            <label for="category-select">Category</label>
+            <div class="select-wrapper">
+              <select id="category-select">
+                <option value="">All Categories</option>
+                <!-- API will append unique category options here -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="limit-select">Items Per Page</label>
+            <div class="select-wrapper">
+              <select id="limit-select">
+                <option value="25">25 Products</option>
+                <option value="50" selected>50 Products</option>
+                <option value="100">100 Products</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulation Card (Tests pagination consistency) -->
+        <div class="dashboard-card glass simulator-card">
+          <div class="card-header">
+            <h2 class="card-title">Insert Simulator</h2>
+            <span class="badge warning-badge">Data Drift Demo</span>
+          </div>
+          <p class="simulator-desc">
+            Simulate 50 products being added to the database by background users. See how cursor-based pagination maintains exact sequence integrity!
+          </p>
+          <button id="simulate-insert-btn" class="btn btn-secondary">
+            <span class="btn-icon">⚡</span> Simulate 50 Inserts
+          </button>
+          
+          <div id="simulation-toast" class="simulation-toast hidden">
+            Inserted 50 items successfully!
+          </div>
+
+          <div class="info-box">
+            <h4>How it works:</h4>
+            <p>Traditional <code>OFFSET</code> pagination shifts data down when items are added, causing duplicate items on subsequent pages. Cursor pagination filters for timestamps <strong>older</strong> than your page's last item, blocking duplication completely.</p>
+          </div>
+        </div>
+
+        <!-- Debug Card (Shows cursor details & latency) -->
+        <div class="dashboard-card glass debug-card">
+          <h2 class="card-title">Pagination Debugger</h2>
+          <div class="debug-metric">
+            <span class="label">Pagination Type:</span>
+            <span class="value text-accent">Cursor / Keyset</span>
+          </div>
+          <div class="debug-metric">
+            <span class="label">Query Latency:</span>
+            <span class="value" id="query-latency">0 ms</span>
+          </div>
+          <div class="debug-metric">
+            <span class="label">Current Page:</span>
+            <span class="value" id="current-page-num">1</span>
+          </div>
+          <div class="debug-metric cursor-value">
+            <span class="label">Active Next Cursor (Base64):</span>
+            <textarea id="active-cursor" readonly placeholder="null (end of data)"></textarea>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Catalog Table Panel (Right Column) -->
+      <section class="catalog-panel">
+        <div class="dashboard-card glass catalog-card">
+          
+          <div class="catalog-header">
+            <h2 class="card-title">Product Catalog <span class="title-sub">(newest first)</span></h2>
+            
+            <!-- Pagination buttons -->
+            <div class="pagination-controls">
+              <button id="prev-btn" class="btn btn-nav" disabled>
+                &larr; Previous
+              </button>
+              <button id="next-btn" class="btn btn-nav" disabled>
+                Next &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Product Listing Table -->
+          <div class="table-container">
+            <div id="loading-overlay" class="loading-overlay">
+              <div class="spinner"></div>
+              <span>Fetching from database...</span>
+            </div>
+            
+            <table class="product-table">
+              <thead>
+                <tr>
+                  <th style="width: 35%;">Product Name</th>
+                  <th style="width: 20%;">Category</th>
+                  <th style="width: 15%; text-align: right;">Price</th>
+                  <th style="width: 30%;">Added At</th>
+                </tr>
+              </thead>
+              <tbody id="product-list-body">
+                <!-- Products will be dynamically inserted here by app.js -->
+              </tbody>
+            </table>
+            
+            <div id="empty-state" class="empty-state hidden">
+              <div class="empty-icon">📦</div>
+              <h3>No products found</h3>
+              <p>Try changing your category filter or seed the database again.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
