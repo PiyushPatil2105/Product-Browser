@@ -91,3 +91,37 @@ This project implements **Cursor Pagination**:
 3. Subsequent requests pass this cursor value, querying only products older than the cursor:
    `(created_at < cursor.created_at) OR (created_at == cursor.created_at AND _id < cursor.id)`
 4. This ensures that live database writes do not affect the paginated sequences.
+
+---
+
+## Deployment to Render
+
+You can easily host this application on **Render** as a web service.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/PiyushPatil2105/Product-Browser)
+
+### Step 1: Set up MongoDB Atlas (Free Database)
+1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) and sign up for a free account.
+2. Create a new **Shared (Free) Cluster**.
+3. Go to **Database Access** and add a user with read/write access. Record the username and password.
+4. Go to **Network Access** and select **Add IP Address**. Click **Allow Access from Anywhere** (`0.0.0.0/0`) because Render's outgoing server IPs are dynamic.
+5. In the **Database** dashboard, click **Connect** -> **Drivers** (Node.js) and copy the connection string.
+6. Replace `<password>` in the connection string with your actual user password, and append the database name `/codevector` before the `?` character:
+   `mongodb+srv://<username>:<password>@cluster0.xxxxxx.mongodb.net/codevector?retryWrites=true&w=majority`
+
+### Step 2: Seed the Remote Database
+Since Render starts with an empty database, you should seed the MongoDB Atlas instance from your local terminal:
+1. Update your local `.env` file's `MONGO_URI` with the connection string obtained in Step 1.
+2. Run the seeding command locally to populate 200,000 products:
+   ```bash
+   npm run seed
+   ```
+3. Once completed, you can change your `.env` back to local connection if needed.
+
+### Step 3: Deploy to Render
+1. Commit and push all changes to your GitHub repository.
+2. Click the **Deploy to Render** button above, or go to [Render Dashboard](https://dashboard.render.com/) -> **New** -> **Blueprint**.
+3. Connect your repository. Render will automatically read the `render.yaml` configuration.
+4. When prompted, fill in the environment variable:
+   - `MONGO_URI`: Your MongoDB Atlas connection URI (from Step 1).
+5. Deploy the application. Once the deploy succeeds, Render will provide a live public link to your dashboard!
